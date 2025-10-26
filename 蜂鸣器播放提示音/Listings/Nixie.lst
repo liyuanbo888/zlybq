@@ -1,0 +1,49 @@
+C51 COMPILER V9.60.0.0   NIXIE                                                             09/08/2025 22:14:40 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE NIXIE
+OBJECT MODULE PLACED IN .\Objects\Nixie.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE Nixie.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\Nixie.
+                    -lst) TABS(2) OBJECT(.\Objects\Nixie.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.h"
+   3          
+   4          sbit WE=P2^7;
+   5          sbit DU=P2^6;
+   6          
+   7          unsigned char NixieTable[]={0xBF,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};
+   8          
+   9          void Nixie(unsigned char Location,Number)
+  10          {
+  11   1        switch(Location)
+  12   1        {
+  13   2          case 1:WE=1;P0=0xFE;WE=0;DU=1;break;
+  14   2          case 2:WE=1;P0=0xFD;WE=0;DU=1;break;
+  15   2          case 3:WE=1;P0=0xFB;WE=0;DU=1;break;
+  16   2          case 4:WE=1;P0=0xF7;WE=0;DU=1;break;
+  17   2          case 5:WE=1;P0=0xEF;WE=0;DU=1;break;
+  18   2          case 6:WE=1;P0=0xDF;WE=0;DU=1;break;
+  19   2          case 7:WE=1;P0=0xBF;WE=0;DU=1;break;
+  20   2          case 8:WE=1;P0=0x7F;WE=0;DU=1;break;
+  21   2        }
+  22   1        P0=NixieTable[Number];
+  23   1      //  Delay(1);
+  24   1      //  P0=0x00;
+  25   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    111    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     10    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

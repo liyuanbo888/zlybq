@@ -1,0 +1,81 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              09/07/2025 12:29:02 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main.ls
+                    -t) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.H"
+   3          
+   4          
+   5          sbit RCK=P3^6;
+   6          sbit SCK=P3^5;
+   7          sbit SER=P3^4;
+   8          
+   9          void _74HC595_WriteByte(unsigned char Byte)
+  10          {
+  11   1        unsigned char i;
+  12   1        SCK = 0;
+  13   1        RCK = 0;
+  14   1        for(i=0; i<8; i++)
+  15   1        {
+  16   2         if(Byte&0x01)
+  17   2         {
+  18   3           SER=1;
+  19   3         }
+  20   2         else
+  21   2         {
+  22   3           SER=0;
+  23   3         }
+  24   2         Byte>>=1;
+  25   2         SCK = 1;
+  26   2         SCK = 0;
+  27   2         }  
+  28   1      }
+  29          
+  30          void matrixLED_ShowColumn(unsigned char Row,Data)
+  31          {
+  32   1        unsigned char Temp;
+  33   1        Temp=0x01<<Row;
+  34   1        _74HC595_WriteByte(Data);
+  35   1        _74HC595_WriteByte(Temp);
+  36   1        RCK = 1; 
+  37   1        RCK = 0;
+  38   1      }
+  39          
+  40          void main()
+  41          {
+  42   1        unsigned char j;
+  43   1        while(1)
+  44   1        {
+  45   2            matrixLED_ShowColumn(0,0xEF);
+  46   2            matrixLED_ShowColumn(1,0x01);
+  47   2            matrixLED_ShowColumn(2,0x6D);
+  48   2            matrixLED_ShowColumn(3,0x01);
+  49   2            matrixLED_ShowColumn(4,0x6D);
+  50   2            matrixLED_ShowColumn(5,0x01);
+  51   2            matrixLED_ShowColumn(6,0xEE);
+  52   2            matrixLED_ShowColumn(7,0xE0);
+  53   2        }
+  54   1      }
+C51 COMPILER V9.60.0.0   MAIN                                                              09/07/2025 12:29:02 PAGE 2   
+
+*** WARNING C280 IN LINE 42 OF main.c: 'j': unreferenced local variable
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    125    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----       1
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

@@ -1,0 +1,148 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              08/25/2025 16:24:01 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main.ls
+                    -t) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.h"
+   3          #include "LCD1602.h"
+   4          #include "DS18820.h"
+   5          #include "Key.h"
+   6          #include "I2C.h"
+*** WARNING C323 IN LINE 11 OF I2C.h: newline expected, extra characters found
+   7          #include "AT24C02.h"
+   8          #include "Timer0.h"
+   9          
+  10          float T,TShow;
+  11          char TLow,THigh;
+  12          unsigned char KeyNum;
+  13          
+  14          void main()
+  15          {
+  16   1        DS18B20_ConvertT();   //上电先转换一次温度，防止第一次读数据错误
+  17   1        Delay(1000);
+  18   1        THigh=AT24C02_ReadByte(0);
+  19   1        TLow=AT24C02_ReadByte(1);
+  20   1        if(THigh>125 || TLow<-55 || THigh<=TLow)
+  21   1        {
+  22   2          THigh=20;     //如果阈值非法，则设为默认值
+  23   2          TLow=15;
+  24   2        }
+  25   1        KeyNum=Key();
+  26   1        LCD_Init();
+  27   1        LCD_ShowSignedNum(2,4,THigh,3);
+  28   1        LCD_ShowSignedNum(2,12,TLow,3);
+  29   1        LCD_ShowString(1,1,"T:");
+  30   1        LCD_ShowString(2,1,"TH:");
+  31   1        LCD_ShowString(1,9,"TL:");
+  32   1        Timer0_Init();
+  33   1        while(1)
+  34   1        {
+  35   2          DS18B20_ConvertT();
+  36   2          T=DS18B20_ReadT();
+  37   2          if(T<0)
+  38   2          {
+  39   3            LCD_ShowChar(1,3,'-');
+  40   3            TShow=-T;
+  41   3          }
+  42   2          else
+  43   2          {
+  44   3            LCD_ShowChar(1,3,'+');
+  45   3            TShow=T;
+  46   3          }
+  47   2          LCD_ShowNum(1,4,TShow,3);
+  48   2          LCD_ShowChar(1,7,'.');
+  49   2          LCD_ShowNum(1,8,(unsigned long)(TShow*100)%100,2);
+  50   2          
+  51   2          
+  52   2          if(KeyNum)
+  53   2          {
+C51 COMPILER V9.60.0.0   MAIN                                                              08/25/2025 16:24:01 PAGE 2   
+
+  54   3            if(KeyNum==1)
+  55   3          {
+  56   4            THigh++;
+  57   4            if(THigh>125)
+  58   4            {
+  59   5              THigh=125;
+  60   5            }
+  61   4          }
+  62   3          if(KeyNum==2)
+  63   3          {
+  64   4            THigh--;
+  65   4            if(THigh<=TLow)
+  66   4            {
+  67   5              THigh++;
+  68   5            }
+  69   4          }
+  70   3          if(KeyNum==3)
+  71   3          {
+  72   4            TLow++;
+  73   4            if(THigh<=TLow)
+  74   4            {
+  75   5              TLow--;
+  76   5            }
+  77   4          }
+  78   3          if(KeyNum==4)
+  79   3          {
+  80   4            TLow--;
+  81   4            if(TLow>-55)
+  82   4            {
+  83   5              TLow=-55;
+  84   5            }
+  85   4          }
+  86   3          LCD_ShowSignedNum(2,4,THigh,3);
+  87   3          LCD_ShowSignedNum(2,12,TLow,3);
+  88   3          AT24C02_WriteByte(0,THigh);
+  89   3          Delay(5);
+  90   3          AT24C02_WriteByte(1,TLow);
+  91   3          Delay(5);
+  92   3          }
+  93   2          if(T>THigh)
+  94   2          {
+  95   3            LCD_ShowString(1,13,"OV:H");
+  96   3          }
+  97   2          else if(T<TLow)
+  98   2          {
+  99   3            LCD_ShowString(2,13,"OV:L");
+ 100   3          }
+ 101   2          else
+ 102   2          {
+ 103   3            LCD_ShowString(2,13,"    ");
+ 104   3          }
+ 105   2        }
+ 106   1      }
+ 107          
+ 108          void Timer0_Routine() interrupt 1
+ 109          {
+ 110   1        static unsigned int T0Count;
+ 111   1        TL0 = 0x18;       //设置定时初始值
+ 112   1        TH0 = 0xFC; 
+ 113   1        T0Count++;
+ 114   1        if(T0Count>=20)
+ 115   1        {
+C51 COMPILER V9.60.0.0   MAIN                                                              08/25/2025 16:24:01 PAGE 3   
+
+ 116   2          T0Count=0;
+ 117   2          Key_Loop();
+ 118   2        }
+ 119   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    676    ----
+   CONSTANT SIZE    =     26    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     13    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

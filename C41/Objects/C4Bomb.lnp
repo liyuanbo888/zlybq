@@ -1,0 +1,9 @@
+".\Objects\main.obj",
+".\Objects\Delay.obj",
+".\Objects\Key.obj",
+".\Objects\LCD1602.obj",
+".\Objects\MatrixKey.obj",
+".\Objects\Timer0.obj",
+".\Objects\Delayy.obj" 
+TO ".\Objects\C4Bomb" 
+PRINT(".\Listings\C4Bomb.m51") RAMSIZE(256) 

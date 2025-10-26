@@ -1,0 +1,69 @@
+C51 COMPILER V9.60.0.0   MATRIXLED                                                         09/08/2025 19:33:44 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MATRIXLED
+OBJECT MODULE PLACED IN .\Objects\MatrixLED.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE MatrixLED.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\Ma
+                    -trixLED.lst) TABS(2) OBJECT(.\Objects\MatrixLED.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.H"
+   3          
+   4          sbit RCK=P3^6;
+   5          sbit SCK=P3^5;
+   6          sbit SER=P3^4;
+   7          
+   8          void _74HC595_WriteByte(unsigned char Byte)
+   9          {
+  10   1        unsigned char i;
+  11   1        SCK = 0;
+  12   1        RCK = 0;
+  13   1        for(i=0; i<8; i++)
+  14   1        {
+  15   2         if(Byte&0x01)
+  16   2         {
+  17   3           SER=1;
+  18   3         }
+  19   2         else
+  20   2         {
+  21   3           SER=0;
+  22   3         }
+  23   2         Byte>>=1;
+  24   2         SCK = 1;
+  25   2         SCK = 0;
+  26   2         }  
+  27   1      }
+  28          
+  29          void MatrixLED_Init()
+  30          {
+  31   1        SCK=0;
+  32   1        RCK=0;
+  33   1      }
+  34          
+  35          void MatrixLED_ShowRow(unsigned char Row,Data)
+  36          {
+  37   1        unsigned char Temp;
+  38   1        Temp=0x01<<Row;
+  39   1        _74HC595_WriteByte(Data);
+  40   1        _74HC595_WriteByte(Temp);
+  41   1        RCK = 1; 
+  42   1        RCK = 0;
+  43   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     70    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+C51 COMPILER V9.60.0.0   MATRIXLED                                                         09/08/2025 19:33:44 PAGE 2   
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

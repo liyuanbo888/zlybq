@@ -1,0 +1,289 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 21:28:28 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main.ls
+                    -t) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <STC89C5xRC.H>
+*** WARNING C318 IN LINE 1 OF main.c: can't open file 'STC89C5xRC.H'
+   2          #include "Delay.h"
+   3          #include "Key.h"
+*** WARNING C318 IN LINE 4 OF Key.h: can't open file 'STC89C5xRC.H'
+*** ERROR C202 IN LINE 13 OF Key.h: 'P3': undefined identifier
+*** ERROR C202 IN LINE 14 OF Key.h: 'P3': undefined identifier
+*** ERROR C202 IN LINE 15 OF Key.h: 'P3': undefined identifier
+*** ERROR C202 IN LINE 16 OF Key.h: 'P3': undefined identifier
+   4          #include "LCD1602.H"
+   5          #include "MatrixKey.h"
+   6          #include "Timer0.h"
+*** WARNING C318 IN LINE 4 OF Timer0.h: can't open file 'STC89C5xRC.H'
+*** ERROR C202 IN LINE 5 OF BEEP.h: 'P2': undefined identifier
+   7          #include "BEEP.h"
+   8          
+   9          #define       Key_touch_beep    1 
+  10          #define       Auto_confirm      1 
+  11          #define       countdown_minute  1 
+  12          #define       countdown_second  30
+  13          #define       len_pd            7
+  14          
+  15          unsigned char Password[len_pd] = {'7','3','5','5','6','0','8'};
+  16          
+  17          //时间数组，索引0~6分别为年、月、日、时、分、秒、星期
+  18          unsigned char DS1302_Time[]={19,11,16,12,59,55,6};
+  19          
+  20          unsigned char flag=0;
+  21          
+  22          unsigned char     second = 60,minute = 1;
+  23          
+  24          unsigned char     KeyNum,password_flag = 0;
+  25          unsigned char     Count = 0;
+  26          unsigned char     dismantle_time = 0;
+  27          unsigned char     Temp_Password[len_pd];  
+  28          
+  29          void main()
+  30          {
+  31   1        unsigned int i,j;
+  32   1        
+  33   1        for(i=0;i<len_pd;i++)
+  34   1        {
+  35   2          Temp_Password[i] = '*';
+  36   2        }
+  37   1        
+  38   1        LCD_Init();
+  39   1        LCD_ShowString(1,1,"C4 No Password");
+  40   1        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+  41   1        
+  42   1        while(1)
+  43   1        {
+  44   2          KeyNum=MatrixKey();
+  45   2          if(KeyNum)
+  46   2          {
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 21:28:28 PAGE 2   
+
+  47   3            #if Key_touch_beep
+  48   3            for(i=0;i<300;i++)
+  49   3            {
+  50   4              BEEP=!BEEP;
+*** ERROR C202 IN LINE 50 OF main.c: 'BEEP': undefined identifier
+  51   4              Delay_us(15);
+  52   4            }
+  53   3            #endif
+  54   3            
+  55   3            if(KeyNum==10)
+  56   3            {
+  57   4              KeyNum=0;
+  58   4            }
+  59   3            
+  60   3            if(KeyNum<=10)
+  61   3            {
+  62   4              if(Count<len_pd)
+  63   4              {
+  64   5                Temp_Password[Count] = KeyNum+48; 
+  65   5                Count++;
+  66   5              }
+  67   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+  68   4            }
+  69   3            
+  70   3            #if Auto_confirm
+  71   3            if(KeyNum==16|| Count==len_pd)
+  72   3            #else
+                    if(KeyNum==16)
+                    #endif
+  75   3            {
+  76   4              password_flag = 1;
+  77   4              for(i=0;i<len_pd;i++)
+  78   4              {
+  79   5                if(Temp_Password[i] != Password[i]) 
+  80   5                {
+  81   6                  password_flag = 0;
+  82   6                }
+  83   5              }
+  84   4              if(password_flag == 1)
+  85   4              {
+  86   5                LCD_ShowString(1,1,"Protect Bomb    "); 
+  87   5                for(i=0;i<len_pd;i++)
+  88   5                {
+  89   6                  Temp_Password[i] = '*';
+  90   6                }
+  91   5                Count=0;  
+  92   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+  93   5                password_flag = 0;
+  94   5      
+  95   5                DS1302_Init();
+  96   5                time0_init();
+  97   5      
+  98   5                DS1302_Time[4] = 59-countdown_minute;
+  99   5                DS1302_Time[5] = 59-countdown_second;
+ 100   5                DS1302_SetTime();
+ 101   5                LCD_ShowString(1,1,"Protect Bomb    "); 
+ 102   5                LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 103   5                LCD_ShowChar(2,3,':');
+ 104   5                LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 105   5                while(1)
+ 106   5                {
+ 107   6                  Delay_ms(20);
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 21:28:28 PAGE 3   
+
+ 108   6                  DS1302_ReadTime();
+ 109   6                  LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 110   6                  LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 111   6      
+ 112   6                  if(second != 59-DS1302_Time[5])
+ 113   6                  {
+ 114   7                    minute = 59-DS1302_Time[4];
+ 115   7                    second = 59-DS1302_Time[5];
+ 116   7                    if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)
+ 117   7                    {
+ 118   8                      dismantle_time++;
+ 119   8      
+ 120   8                      LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+ 121   8                      LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);
+ 122   8      
+ 123   8                      if(dismantle_time == len_pd)
+ 124   8                      {
+ 125   9                        LCD_ShowCharlist(2,17-len_pd,Password,len_pd);
+ 126   9                        flag = 1;
+ 127   9                        Delay_ms(200);
+ 128   9                        flag = 0;
+ 129   9                        for(j=0;j<3;j++)
+ 130   9                        {
+ 131  10                          Delay_ms(80);
+ 132  10                          flag = 1;
+ 133  10                          Delay_ms(50);
+ 134  10                          flag = 0;
+ 135  10                        }
+ 136   9                        LCD_ShowString(1,1,"The bomb has    ");
+ 137   9                        LCD_ShowString(2,1,"been defused    ");
+ 138   9                        while(1)
+ 139   9                        {
+ 140  10                          KeyNum=MatrixKey();
+ 141  10                          if(KeyNum)
+ 142  10                          {
+ 143  11                            ISP_CONTR = 0x20;ܺ
+ 144  11                          }
+ 145  10                        }
+ 146   9                      }
+ 147   8      
+ 148   8                    }
+ 149   7                    else
+ 150   7                    {
+ 151   8                      dismantle_time=0;
+ 152   8                    }
+ 153   7                    if(second<=5&&minute==0)
+ 154   7                    {
+ 155   8                      while(1)
+ 156   8                      {
+ 157   9                        if(second != 59-DS1302_Time[5])
+ 158   9                        {
+ 159  10                          minute = 59-DS1302_Time[4];
+ 160  10                          second = 59-DS1302_Time[5];
+ 161  10                          if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)
+ 162  10                          {
+ 163  11                            dismantle_time++;
+ 164  11      
+ 165  11                            if(dismantle_time == len_pd)
+ 166  11                            {
+ 167  12                              LCD_ShowCharlist(2,17-len_pd,Password,len_pd);
+ 168  12                              flag = 1;
+ 169  12                              Delay_ms(300);
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 21:28:28 PAGE 4   
+
+ 170  12                              flag = 0;
+ 171  12                              for(j=0;j<3;j++)
+ 172  12                              {
+ 173  13                                Delay_ms(80);
+ 174  13                                flag = 1;
+ 175  13                                Delay_ms(50);
+ 176  13                                flag = 0;
+ 177  13                              }
+ 178  12                              LCD_ShowString(1,1,"The bomb has    ");
+ 179  12                              LCD_ShowString(2,1,"been defused    ");
+ 180  12                              while(1)
+ 181  12                              {
+ 182  13                                KeyNum=MatrixKey();
+ 183  13                                if(KeyNum)
+ 184  13                                {
+ 185  14                                  ISP_CONTR = 0x20;
+ 186  14                                }
+ 187  13                              }
+ 188  12                            }
+ 189  11      
+ 190  11                          }
+ 191  10                          else
+ 192  10                          {
+ 193  11                            dismantle_time=0;
+ 194  11                          }
+ 195  10                        }
+ 196   9                        
+ 197   9                        if(second==0&&minute==0)
+ 198   9                        {
+ 199  10                          LCD_Fill(0);
+ 200  10                          P2=0x00;
+ 201  10                          flag = 1;
+ 202  10                          for(j=0;j<1000;j++)
+ 203  10                          {
+ 204  11                            SegmLED_Show();
+ 205  11                          }
+ 206  10                          ISP_CONTR = 0x20;
+ 207  10                        }
+ 208   9      
+ 209   9                        flag = 1;
+ 210   9                        Delay_ms(100);
+ 211   9                        flag = 0;
+ 212   9      
+ 213   9                        DS1302_ReadTime();
+ 214   9                        LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 215   9                        LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 216   9                        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+ 217   9                        LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);
+ 218   9                      }
+ 219   8                    }
+ 220   7                    else
+ 221   7                    {
+ 222   8                      flag = 1;
+ 223   8                      Delay_ms(100);
+ 224   8                      flag = 0;
+ 225   8                      Delay_ms(100);
+ 226   8                      flag = 1;
+ 227   8                      Delay_ms(100);
+ 228   8                      flag = 0;
+ 229   8                      Delay_ms(100);
+ 230   8                    }
+ 231   7                  }
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 21:28:28 PAGE 5   
+
+ 232   6                  
+ 233   6                }
+ 234   5                
+ 235   5              }
+ 236   4              else
+ 237   4              {
+ 238   5                LCD_ShowString(2,1,"ERROR");
+ 239   5                for(i=0;i<len_pd;i++)
+ 240   5                {
+ 241   6                  Temp_Password[i] = '*';
+ 242   6                }
+ 243   5                Count=0;
+ 244   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);ʾ
+ 245   5              }
+ 246   4            }
+ 247   3            
+ 248   3            if(KeyNum==15)
+ 249   3            {
+ 250   4              for(i=0;i<len_pd;i++)
+ 251   4              {
+ 252   5                Temp_Password[i] = '*';
+ 253   5              }
+ 254   4              Count=0;
+ 255   4              LCD_ShowString(2,1,"     ");
+ 256   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+ 257   4            }
+ 258   3          }
+ 259   2        }
+ 260   1      }
+
+C51 COMPILATION COMPLETE.  3 WARNING(S),  6 ERROR(S)

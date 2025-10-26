@@ -1,0 +1,326 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE User\main.c COMPACT OPTIMIZE(8,SPEED) BROWSE INCDIR(.\User) DEBUG OBJECTEXT
+                    -END PRINT(.\main.lst) TABS(2) OBJECT(main.obj)
+
+line level    source
+
+   1          /**************************************************************************************
+   2          作者：      bilibili UP主[大睡觉家_BigSleeper]
+   3          日期：      2022/7/22
+   4          视频链接：  视频没发还不知道,来我主页找吧[doge],标题"普中51单片机还原C4"
+   5          注意事项：  1.不要使能6T(双倍速)模式
+   6                    2.本程序所适用的晶振为11.0592MHz，若音调不合适，可修改Timer.c的第4行
+   7                    
+   8          其他：本程序部分模块参考了UP主[江科大自化协]的51单片机入门代码
+   9                
+  10                
+  11          键位：    1   2   3   空
+  12                  4   5   6   空
+  13                  7   8   9   取消
+  14                  空  0   空  确定
+  15                  
+  16          拆除方法：按住任意一个独立按键不动即可
+  17          ***************************************************************************************/
+  18          
+  19          #include <STC89C5xRC.H>
+  20          #include "Segm_LED.h"   //数码管
+  21          #include "Delay.h"      //延时
+  22          #include "Key.h"        //按键
+  23          #include "Timer.h"      //定时器
+  24          #include "BEEP.h"       //蜂鸣器
+  25          #include "Matrix_LED.h" //矩阵LED
+  26          #include "LCD1602.h"    //LCD
+  27          #include "Matrix_Key.h" //矩阵按键
+  28          #include "DS1302.h"     //DS1302
+  29          
+  30          /**********************************用户修改区域*****************************************/
+  31          #define       Key_touch_beep    1   //按键提示音
+  32          #define       Auto_confirm      1   //自动确认
+  33          #define       countdown_minute  1   //倒计时分钟（0-59）
+  34          #define       countdown_second  30  //倒计时秒钟（0-59）
+  35          #define       len_pd            7   //密码长度
+  36          unsigned char Password[len_pd] = {'7','3','5','5','6','0','8'};
+  37          /**************************************************************************************/
+  38          
+  39          //定义播放标志
+  40          unsigned char flag=0;
+  41          
+  42          //定义中间变量
+  43          unsigned char     second = 60,minute = 1;
+  44          
+  45          unsigned char     KeyNum,password_flag = 0;
+  46          unsigned char     Count = 0;
+  47          unsigned char     dismantle_time = 0;
+  48          unsigned char     Temp_Password[len_pd];
+  49          
+  50          void main()
+  51          {
+  52   1        unsigned int i,j;
+  53   1        
+  54   1        for(i=0;i<len_pd;i++)
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 2   
+
+  55   1        {
+  56   2          Temp_Password[i] = '*'; //密码清零
+  57   2        }
+  58   1        
+  59   1        LCD_Init();
+  60   1        LCD_ShowString(1,1,"C4 No Password");
+  61   1        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); //更新显示
+  62   1        
+  63   1        while(1)
+  64   1        {
+  65   2          KeyNum=MatrixKey();
+  66   2          if(KeyNum)
+  67   2          {
+  68   3            #if Key_touch_beep
+  69   3            //按键提示音
+  70   3            for(i=0;i<300;i++)
+  71   3            {
+  72   4              BEEP=!BEEP;
+  73   4              Delay_us(15);
+  74   4            }
+  75   3            #endif
+  76   3            
+  77   3            if(KeyNum==10)//S10代表0
+  78   3            {
+  79   4              KeyNum=0;
+  80   4            }
+  81   3            
+  82   3            if(KeyNum<=10)  //如果S1~S10按键按下，输入密码
+  83   3            {
+  84   4              if(Count<len_pd)  //如果输入次数小于6
+  85   4              {
+  86   5                Temp_Password[Count] = KeyNum+48; //密码左移一位
+  87   5                Count++;  //计次加一
+  88   5              }
+  89   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); //更新显示
+  90   4            }
+  91   3            
+  92   3            #if Auto_confirm
+  93   3            if(KeyNum==16|| Count==len_pd)  //如果S16按键按下，或者输入数字达到六位，确认
+  94   3            #else
+                    if(KeyNum==16)
+                    #endif
+  97   3            {
+  98   4              password_flag = 1;//密码正确判断标志位
+  99   4              for(i=0;i<len_pd;i++)
+ 100   4              {
+ 101   5                if(Temp_Password[i] != Password[i]) //如果密码不等于正确密码
+ 102   5                {
+ 103   6                  password_flag = 0;
+ 104   6                }
+ 105   5              }
+ 106   4              if(password_flag == 1)
+ 107   4              {
+ 108   5                LCD_ShowString(1,1,"Protect Bomb    "); //显示OK
+ 109   5                for(i=0;i<len_pd;i++)
+ 110   5                {
+ 111   6                  Temp_Password[i] = '*'; //密码清零
+ 112   6                }
+ 113   5                Count=0;    //计次清零
+ 114   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); //更新显示
+ 115   5                password_flag = 0;  //密码判定标志清零
+ 116   5                
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 3   
+
+ 117   5                /***********************************进入引爆倒计时**********************************/
+ 118   5                DS1302_Init();
+ 119   5                time0_init();
+ 120   5                //倒计时计算公式：
+ 121   5                //分钟 = 59-DS1302_Time[4]
+ 122   5                //秒钟 = 59-DS1302_Time[5]
+ 123   5                DS1302_Time[4] = 59-countdown_minute; //分钟
+ 124   5                DS1302_Time[5] = 59-countdown_second; //秒钟
+ 125   5                DS1302_SetTime();
+ 126   5                LCD_ShowString(1,1,"Protect Bomb    "); 
+ 127   5                LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 128   5                LCD_ShowChar(2,3,':');
+ 129   5                LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 130   5                while(1)
+ 131   5                {
+ 132   6                  Delay_ms(20);
+ 133   6                  DS1302_ReadTime();
+ 134   6                  LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 135   6                  LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 136   6      
+ 137   6                  if(second != 59-DS1302_Time[5]) //如果时间流逝一秒
+ 138   6                  {
+ 139   7                    minute = 59-DS1302_Time[4];
+ 140   7                    second = 59-DS1302_Time[5];
+ 141   7                    if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)//如果正在拆除炸弹
+ 142   7                    {
+ 143   8                      dismantle_time++;
+ 144   8                      //显示拆除进度
+ 145   8                      LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+ 146   8                      LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);
+ 147   8                      /*---------------------炸弹被拆除---------------------*/
+ 148   8                      if(dismantle_time == len_pd)
+ 149   8                      {
+ 150   9                        LCD_ShowCharlist(2,17-len_pd,Password,len_pd);  //更新显示
+ 151   9                        flag = 1;
+ 152   9                        Delay_ms(200);
+ 153   9                        flag = 0;
+ 154   9                        for(j=0;j<3;j++)
+ 155   9                        {
+ 156  10                          Delay_ms(80);
+ 157  10                          flag = 1;
+ 158  10                          Delay_ms(50);
+ 159  10                          flag = 0;
+ 160  10                        }
+ 161   9                        LCD_ShowString(1,1,"The bomb has    ");
+ 162   9                        LCD_ShowString(2,1,"been defused    ");
+ 163   9                        while(1)
+ 164   9                        {
+ 165  10                          KeyNum=MatrixKey();
+ 166  10                          if(KeyNum)
+ 167  10                          {
+ 168  11                            ISP_CONTR = 0x20;//复位单片机
+ 169  11                          }
+ 170  10                        }
+ 171   9                      }
+ 172   8                      /*----------------------------------------------------*/
+ 173   8                    }
+ 174   7                    else//若没有拆除炸弹或拆除中止，则清零累计时间
+ 175   7                    {
+ 176   8                      dismantle_time=0;
+ 177   8                    }
+ 178   7      
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 4   
+
+ 179   7                    
+ 180   7                    //进入最后5秒，警报加速
+ 181   7                    if(second<=5&&minute==0)
+ 182   7                    {
+ 183   8                      while(1)
+ 184   8                      {
+ 185   9                        if(second != 59-DS1302_Time[5]) //如果时间流逝一秒
+ 186   9                        {
+ 187  10                          minute = 59-DS1302_Time[4];
+ 188  10                          second = 59-DS1302_Time[5];
+ 189  10                          if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)//判断是否开始拆除炸弹
+ 190  10                          {
+ 191  11                            dismantle_time++;
+ 192  11                            /*---------------------炸弹被拆除---------------------*/
+ 193  11                            if(dismantle_time == len_pd)
+ 194  11                            {
+ 195  12                              LCD_ShowCharlist(2,17-len_pd,Password,len_pd);  //更新显示
+ 196  12                              flag = 1;
+ 197  12                              Delay_ms(300);
+ 198  12                              flag = 0;
+ 199  12                              for(j=0;j<3;j++)
+ 200  12                              {
+ 201  13                                Delay_ms(80);
+ 202  13                                flag = 1;
+ 203  13                                Delay_ms(50);
+ 204  13                                flag = 0;
+ 205  13                              }
+ 206  12                              LCD_ShowString(1,1,"The bomb has    ");
+ 207  12                              LCD_ShowString(2,1,"been defused    ");
+ 208  12                              while(1)
+ 209  12                              {
+ 210  13                                KeyNum=MatrixKey();
+ 211  13                                if(KeyNum)
+ 212  13                                {
+ 213  14                                  ISP_CONTR = 0x20;//复位单片机
+ 214  14                                }
+ 215  13                              }
+ 216  12                            }
+ 217  11                            /*----------------------------------------------------*/
+ 218  11                          }
+ 219  10                          else//若没有拆除炸弹或拆除中止，则清零累计时间
+ 220  10                          {
+ 221  11                            dismantle_time=0;
+ 222  11                          }
+ 223  10                        }
+ 224   9                        
+ 225   9          
+ 226   9                        /*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!引爆!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
+ 227   9                        if(second==0&&minute==0)
+ 228   9                        {
+ 229  10                          LCD_Fill(0);
+ 230  10                          P2=0x00;
+ 231  10                          flag = 1;
+ 232  10                          for(j=0;j<1000;j++)
+ 233  10                          {
+ 234  11                            SegmLED_Show();
+ 235  11                          }
+ 236  10                          ISP_CONTR = 0x20;
+ 237  10                        }
+ 238   9                        /*!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*/
+ 239   9                        flag = 1;
+ 240   9                        Delay_ms(100);
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 5   
+
+ 241   9                        flag = 0;
+ 242   9                        
+ 243   9                        //Delay_ms(20);
+ 244   9                        DS1302_ReadTime();
+ 245   9                        LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 246   9                        LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 247   9                        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);     //更新显示
+ 248   9                        LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);  //显示拆除进度
+ 249   9                      }
+ 250   8                    }
+ 251   7                    else
+ 252   7                    {
+ 253   8                      flag = 1;
+ 254   8                      Delay_ms(100);
+ 255   8                      flag = 0;
+ 256   8                      Delay_ms(100);
+ 257   8                      flag = 1;
+ 258   8                      Delay_ms(100);
+ 259   8                      flag = 0;
+ 260   8                      Delay_ms(100);
+ 261   8                    }
+ 262   7                  }
+ 263   6                  
+ 264   6                }
+ 265   5                
+ 266   5                /***************************************************************************/
+ 267   5              }
+ 268   4              else        //密码错误
+ 269   4              {
+ 270   5                LCD_ShowString(2,1,"ERROR");//显示ERROR
+ 271   5                for(i=0;i<len_pd;i++)
+ 272   5                {
+ 273   6                  Temp_Password[i] = '*'; //密码清零
+ 274   6                }
+ 275   5                Count=0;                  //计次清零
+ 276   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); //更新显示
+ 277   5              }
+ 278   4            }
+ 279   3            
+ 280   3            if(KeyNum==15)  //如果S15按键按下，取消
+ 281   3            {
+ 282   4              for(i=0;i<len_pd;i++)
+ 283   4              {
+ 284   5                Temp_Password[i] = '*'; //密码清零
+ 285   5              }
+ 286   4              Count=0;                  //计次清零
+ 287   4              LCD_ShowString(2,1,"     ");//清除"ERROR"
+ 288   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); //更新显示
+ 289   4            }
+ 290   3          }
+ 291   2        }
+ 292   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1307    ----
+   CONSTANT SIZE    =     78    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =     21       4
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+C51 COMPILER V9.60.0.0   MAIN                                                              09/22/2025 19:51:38 PAGE 6   
+
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

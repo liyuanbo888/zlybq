@@ -1,0 +1,12 @@
+"main.obj",
+"Delay.obj",
+"Key.obj",
+"LED.obj",
+"Timer.obj",
+"Matrix_LED.obj",
+"LCD1602.obj",
+"Matrix_Key.obj",
+"Segm_LED.obj",
+"DS1302.obj" 
+TO "template" 
+RAMSIZE(256) 

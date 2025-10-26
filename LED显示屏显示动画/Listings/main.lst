@@ -1,0 +1,66 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              09/08/2025 19:33:43 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main.ls
+                    -t) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.H"
+   3          #include "MatrixLED.H"
+   4          
+   5          unsigned char Animation[]={
+   6            0x88,0x04,0x40,0x00,0x88,0x04,0x40,0x10,
+   7            0x88,0xE4,0x40,0x10,0xF9,0x14,0x41,0x90,
+   8            0x89,0xE4,0x42,0x50,0x89,0x04,0x42,0x50,
+   9            0x88,0xE5,0x52,0x40,0x88,0x02,0x21,0x90,
+  10          };
+  11          
+  12          unsigned char i,Offset=1,Count=0;
+  13          
+  14          void main()
+  15          {
+  16   1      //  MatrixLED_Init();
+  17   1      //  MatrixLED_ShowRow(0,0xAA);
+  18   1      //  while(1)
+  19   1      //  {
+  20   1      //    for(i=0;i<8;i++)
+  21   1      //    {
+  22   1      //      MatrixLED_ShowRow(i,Animation[i]);
+  23   1      //    }
+  24   1      //    Count++;
+  25   1      //    if(Count>10)
+  26   1      //    {
+  27   1      //      Offset++;
+  28   1      //      if(Offset>40)
+  29   1      //      {
+  30   1      //        Offset=0;
+  31   1      //      }
+  32   1      //    }
+  33   1      //  }
+  34   1          MatrixLED_ShowRow(0,Animation[0]);
+  35   1          MatrixLED_ShowRow(1,Animation[1]);
+  36   1          MatrixLED_ShowRow(2,Animation[2]);
+  37   1          MatrixLED_ShowRow(3,Animation[3]);
+  38   1      //    MatrixLED_ShowRow(4,Animation[4]);
+  39   1      //    MatrixLED_ShowRow(5,Animation[5]);
+  40   1      //    MatrixLED_ShowRow(6,Animation[6]);
+  41   1      //    MatrixLED_ShowRow(7,Animation[7]);
+  42   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     40    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     35    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

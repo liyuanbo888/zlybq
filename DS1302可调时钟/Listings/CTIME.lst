@@ -1,0 +1,162 @@
+C51 COMPILER V9.60.0.0   CTIME                                                             09/12/2025 15:57:08 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE CTIME
+OBJECT MODULE PLACED IN .\Objects\CTIME.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE CTIME.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\CTIME.
+                    -lst) TABS(2) OBJECT(.\Objects\CTIME.obj)
+
+line level    source
+
+   1          //#include <REGX52.H>
+   2          //#include "LCD1602.H"
+   3          //#include "Key.H"
+   4          
+   5          //unsigned char KeyNum,MODE,TimeSetSelect,TimeSetFlashFlag;
+   6          
+   7          //unsigned char TimeData[7]={50, 58, 23, 11, 9, 4, 25};
+   8          
+   9          //void TimeSet(void)
+  10          //{
+  11          //  if(KeyNum==2)
+  12          //  {
+  13          //    TimeSetSelect++;
+  14          //    TimeSetSelect%=6;
+  15          //  }
+  16          //  if(KeyNum==3)
+  17          //  { 
+  18          //    TimeData[TimeSetSelect]++;
+  19          //    if(TimeData[2]>99){TimeData[2]=0;}//年越界判断
+  20          //    if(TimeData[4]>12){TimeData[4]=1;}//月越界判断
+  21          //    if( TimeData[3]==1 || TimeData[3]==3 || TimeData[3]==5 || TimeData[3]==7 || 
+  22          //      TimeData[3]==8 || TimeData[3]==10 || TimeData[3]==12)//日越界判断
+  23          //    {
+  24          //      if(TimeData[3]>31){TimeData[4]=1;}//大月
+  25          //    }
+  26          //    else if(TimeData[3]==4 || TimeData[3]==6 || TimeData[3]==9 || TimeData[3]==11)
+  27          //    {
+  28          //      if(TimeData[3]>30){TimeData[4]=1;}//小月
+  29          //    }
+  30          //    else if(TimeData[4]==2)
+  31          //    {
+  32          //      if(TimeData[2]%4==0)
+  33          //      {
+  34          //        if(TimeData[2]>29){TimeData[2]=1;}//闰年2月
+  35          //      }
+  36          //      else
+  37          //      {
+  38          //        if(TimeData[2]>28){TimeData[2]=1;}//平年2月
+  39          //      }
+  40          //    }
+  41          //    if(TimeData[3]>23){TimeData[3]=0;}//时越界判断
+  42          //    if(TimeData[4]>59){TimeData[4]=0;}//分越界判断
+  43          //    if(TimeData[5]>59){TimeData[5]=0;}//秒越界判断
+  44          //  }
+  45          //  if(KeyNum==4)
+  46          //  { 
+  47          //    TimeData[TimeSetSelect]--;
+  48          //    if(TimeData[2]<0){TimeData[2]=99;}//年越界判断
+  49          //    if(TimeData[4]<1){TimeData[4]=12;}//月越界判断
+  50          //    if( TimeData[4]==1 || TimeData[4]==3 || TimeData[4]==5 || TimeData[4]==7 || 
+  51          //      TimeData[4]==8 || TimeData[4]==10 || TimeData[4]==12)//日越界判断
+  52          //    {
+  53          //      if(TimeData[2]<1){TimeData[2]=31;}//大月
+  54          //      if(TimeData[2]>31){TimeData[2]=1;}
+C51 COMPILER V9.60.0.0   CTIME                                                             09/12/2025 15:57:08 PAGE 2   
+
+  55          //    }
+  56          //    else if(TimeData[4]==4 || TimeData[4]==6 || TimeData[4]==9 || TimeData[4]==11)
+  57          //    {
+  58          //      if(TimeData[2]<1){TimeData[2]=30;}//小月
+  59          //      if(TimeData[2]>30){TimeData[2]=1;}
+  60          //    }
+  61          //    else if(TimeData[4]==2)
+  62          //    {
+  63          //      if(TimeData[2]%4==0)
+  64          //      {
+  65          //        if(TimeData[2]<1){TimeData[2]=29;}//闰年2月
+  66          //        if(TimeData[2]>29){TimeData[2]=1;}
+  67          //      }
+  68          //      else
+  69          //      {
+  70          //        if(TimeData[2]<1){TimeData[2]=28;}//平年2月
+  71          //        if(TimeData[2]>28){TimeData[2]=1;}
+  72          //      }
+  73          //    }
+  74          //    if(TimeData[3]<0){TimeData[3]=23;}//时越界判断
+  75          //    if(TimeData[4]<0){TimeData[4]=59;}//分越界判断
+  76          //    if(TimeData[5]<0){TimeData[5]=59;}//秒越界判断
+  77          //  }
+  78          //  if(TimeSetSelect==0&&TimeSetFlashFlag==1)
+  79          //  {
+  80          //    DisplayOneChar(7,0,' ');
+  81          //  }
+  82          //  else
+  83          //  {
+  84          //    DisplayOneStr(5,0,TimeData[6]);
+  85          //  }
+  86          //  if(TimeSetSelect==1&&TimeSetFlashFlag==1)
+  87          //  {
+  88          //    DisplayOneChar(10,0,' ');
+  89          //  }
+  90          //  else
+  91          //  {
+  92          //    DisplayOneStr(8,0,TimeData[4]);
+  93          //  }
+  94          //  if(TimeSetSelect==2&&TimeSetFlashFlag==1)
+  95          //  {
+  96          //    DisplayOneChar(13,0,' ');
+  97          //  }
+  98          //  else
+  99          //  {
+ 100          //    DisplayOneStr(11,0,TimeData[3]);
+ 101          //  }
+ 102          //  if(TimeSetSelect==3&&TimeSetFlashFlag==1)
+ 103          //  {
+ 104          //    DisplayOneChar (8,1,' '); 
+ 105          //  }
+ 106          //  else
+ 107          //  {
+ 108          //    DisplayOneStr(14,0,TimeData[5]);
+ 109          //  }
+ 110          //  if(TimeSetSelect==4&&TimeSetFlashFlag==1)
+ 111          //  {
+ 112          //    DisplayOneChar(11,1,' ');
+ 113          //  }
+ 114          //  else
+ 115          //  {
+ 116          //    DisplayOneStr(6,1,TimeData[2]); 
+C51 COMPILER V9.60.0.0   CTIME                                                             09/12/2025 15:57:08 PAGE 3   
+
+ 117          //  }
+ 118          //  if(TimeSetSelect==5&&TimeSetFlashFlag==1)
+ 119          //  {
+ 120          //    DisplayOneChar(11,1,' ');
+ 121          //  }
+ 122          //  else
+ 123          //  {
+ 124          //    DisplayOneStr(9,1,TimeData[1]);
+ 125          //  }
+ 126          //  if(TimeSetSelect==6&&TimeSetFlashFlag==1)
+ 127          //  {
+ 128          //    DisplayOneChar(11,1,' ');
+ 129          //  }
+ 130          //  else
+ 131          //  {
+ 132          //    DisplayOneStr(12,1,TimeData[0]);
+ 133          //  }
+ 134          //}
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   ----    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

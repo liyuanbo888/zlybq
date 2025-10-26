@@ -1,0 +1,275 @@
+C51 COMPILER V9.60.0.0   DS1302                                                            09/24/2025 20:44:52 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE DS1302
+OBJECT MODULE PLACED IN DS1302.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE User\DS1302.c COMPACT OPTIMIZE(8,SPEED) BROWSE INCDIR(.\User) DEBUG OBJECTE
+                    -XTEND PRINT(.\DS1302.lst) TABS(2) OBJECT(DS1302.obj)
+
+line level    source
+
+   1          #include <STC89C5xRC.H>
+   2          #include "LCD1602.h"
+   3          #include "Delay.h"
+   4          
+   5          //引脚定义
+   6          //sbit DS1302_SCLK=P1^0;
+   7          //sbit DS1302_IO=P1^1;
+   8          //sbit DS1302_CE=P1^2;
+   9          sbit T_SCLK = P1^0;
+  10          sbit T_IO   = P1^1;
+  11          sbit T_RST  = P1^2;
+  12          
+  13          ////寄存器写入地址/指令定义
+  14          //#define DS1302_SECOND   0x80
+  15          //#define DS1302_MINUTE   0x82
+  16          //#define DS1302_HOUR     0x84
+  17          //#define DS1302_DATE     0x86
+  18          //#define DS1302_MONTH    0x88
+  19          //#define DS1302_DAY      0x8A
+  20          //#define DS1302_YEAR     0x8C
+  21          //#define DS1302_WP     0x8E
+  22          
+  23          #define MAIN_Fosc   11059200UL
+  24          #define DS1302_W_ADDR 0x80 
+  25          #define DS1302_R_ADDR 0x81
+  26          
+  27          //时间数组，索引0~6分别为年、月、日、时、分、秒、星期
+  28          //unsigned char DS1302_Time[]={19,11,16,12,59,55,6};
+  29          unsigned char TimeData[7]={50, 58, 23, 11, 9, 4, 25};
+  30          
+  31          /**
+  32            * @brief  DS1302初始化
+  33            * @param  无
+  34            * @retval 无
+  35            */
+  36          void DS1302_Init(void)
+  37          {
+  38   1        T_RST=0;
+  39   1        T_SCLK=0;
+  40   1      }
+  41          
+  42          /**
+  43            * @brief  DS1302写一个字节
+  44            * @param  Command 命令字/地址
+  45            * @param  Data 要写入的数据
+  46            * @retval 无
+  47            */
+  48          //void DS1302_WriteByte(unsigned char Command,Data)
+  49          //{
+  50          //  unsigned char i;
+  51          //  DS1302_CE=1;
+  52          //  for(i=0;i<8;i++)
+  53          //  {
+  54          //    DS1302_IO=Command&(0x01<<i);
+C51 COMPILER V9.60.0.0   DS1302                                                            09/24/2025 20:44:52 PAGE 2   
+
+  55          //    DS1302_SCLK=1;
+  56          //    DS1302_SCLK=0;
+  57          //  }
+  58          //  for(i=0;i<8;i++)
+  59          //  {
+  60          //    DS1302_IO=Data&(0x01<<i);
+  61          //    DS1302_SCLK=1;
+  62          //    DS1302_SCLK=0;
+  63          //  }
+  64          //  DS1302_CE=0;
+  65          //}
+  66          
+  67          ///**
+  68          //  * @brief  DS1302读一个字节
+  69          //  * @param  Command 命令字/地址
+  70          //  * @retval 读出的数据
+  71          //  */
+  72          //unsigned char DS1302_ReadByte(unsigned char Command)
+  73          //{
+  74          //  unsigned char i,Data=0x00;
+  75          //  Command|=0x01;  //将指令转换为读指令
+  76          //  DS1302_CE=1;
+  77          //  for(i=0;i<8;i++)
+  78          //  {
+  79          //    DS1302_IO=Command&(0x01<<i);
+  80          //    DS1302_SCLK=0;
+  81          //    DS1302_SCLK=1;
+  82          //  }
+  83          //  for(i=0;i<8;i++)
+  84          //  {
+  85          //    DS1302_SCLK=1;
+  86          //    DS1302_SCLK=0;
+  87          //    if(DS1302_IO){Data|=(0x01<<i);}
+  88          //  }
+  89          //  DS1302_CE=0;
+  90          //  DS1302_IO=0;  //读取后将IO设置为0，否则读出的数据会出错
+  91          //  return Data;
+  92          //}
+  93          void DS1302_W_Byte(unsigned char Data)
+  94          {
+  95   1        unsigned char i;
+  96   1        for(i=0;i<8;i++) 
+  97   1        {
+  98   2          T_SCLK=0;
+  99   2          T_IO=Data&0x01; 
+ 100   2          T_SCLK=1;
+ 101   2          Data>>=1;
+ 102   2        } 
+ 103   1      }
+ 104          
+ 105          unsigned char DS1302_R_Byte()
+ 106          {
+ 107   1        unsigned char i,Data;
+ 108   1        for(i=0;i<8;i++) 
+ 109   1        {
+ 110   2          T_SCLK=0; 
+ 111   2          Data>>=1; 
+ 112   2          if(T_IO)
+ 113   2          {
+ 114   3            Data|=0x80;
+ 115   3          }
+ 116   2          T_SCLK=1;
+C51 COMPILER V9.60.0.0   DS1302                                                            09/24/2025 20:44:52 PAGE 3   
+
+ 117   2        }
+ 118   1        return Data;  
+ 119   1      }
+ 120          
+ 121          ///**
+ 122          //  * @brief  DS1302设置时间，调用之后，DS1302_Time数组的数字会被设置到DS1302中
+ 123          //  * @param  无
+ 124          //  * @retval 无
+ 125          //  */
+ 126          //void DS1302_SetTime(void)
+ 127          //{
+ 128          //  DS1302_WriteByte(DS1302_WP,0x00);
+ 129          //  DS1302_WriteByte(DS1302_YEAR,DS1302_Time[0]/10*16+DS1302_Time[0]%10);//十进制转BCD码后写入
+ 130          //  DS1302_WriteByte(DS1302_MONTH,DS1302_Time[1]/10*16+DS1302_Time[1]%10);
+ 131          //  DS1302_WriteByte(DS1302_DATE,DS1302_Time[2]/10*16+DS1302_Time[2]%10);
+ 132          //  DS1302_WriteByte(DS1302_HOUR,DS1302_Time[3]/10*16+DS1302_Time[3]%10);
+ 133          //  DS1302_WriteByte(DS1302_MINUTE,DS1302_Time[4]/10*16+DS1302_Time[4]%10);
+ 134          //  DS1302_WriteByte(DS1302_SECOND,DS1302_Time[5]/10*16+DS1302_Time[5]%10);
+ 135          //  DS1302_WriteByte(DS1302_DAY,DS1302_Time[6]/10*16+DS1302_Time[6]%10);
+ 136          //  DS1302_WriteByte(DS1302_WP,0x80);
+ 137          //}
+ 138          
+ 139          ///**
+ 140          //  * @brief  DS1302读取时间，调用之后，DS1302中的数据会被读取到DS1302_Time数组中
+ 141          //  * @param  无
+ 142          //  * @retval 无
+ 143          //  */
+ 144          //void DS1302_ReadTime(void)
+ 145          //{
+ 146          //  unsigned char Temp;
+ 147          //  Temp=DS1302_ReadByte(DS1302_YEAR);
+ 148          //  DS1302_Time[0]=Temp/16*10+Temp%16;//BCD码转十进制后读取
+ 149          //  Temp=DS1302_ReadByte(DS1302_MONTH);
+ 150          //  DS1302_Time[1]=Temp/16*10+Temp%16;
+ 151          //  Temp=DS1302_ReadByte(DS1302_DATE);
+ 152          //  DS1302_Time[2]=Temp/16*10+Temp%16;
+ 153          //  Temp=DS1302_ReadByte(DS1302_HOUR);
+ 154          //  DS1302_Time[3]=Temp/16*10+Temp%16;
+ 155          //  Temp=DS1302_ReadByte(DS1302_MINUTE);
+ 156          //  DS1302_Time[4]=Temp/16*10+Temp%16;
+ 157          //  Temp=DS1302_ReadByte(DS1302_SECOND);
+ 158          //  DS1302_Time[5]=Temp/16*10+Temp%16;
+ 159          //  Temp=DS1302_ReadByte(DS1302_DAY);
+ 160          //  DS1302_Time[6]=Temp/16*10+Temp%16;
+ 161          //}
+ 162          
+ 163          void DS1302_W_DAT(unsigned char Cmd, unsigned char Data)
+ 164          {
+ 165   1        T_RST = 0;
+ 166   1        T_SCLK = 0;
+ 167   1        T_RST = 1;
+ 168   1        DS1302_W_Byte(Cmd);
+ 169   1        DS1302_W_Byte(Data);
+ 170   1      }
+ 171          
+ 172          unsigned char DS1302_R_DAT(unsigned char Cmd)
+ 173          {
+ 174   1        unsigned char Data;
+ 175   1        T_RST=0;      
+ 176   1        T_SCLK=0;
+ 177   1        T_RST=1;
+ 178   1        DS1302_W_Byte(Cmd);
+C51 COMPILER V9.60.0.0   DS1302                                                            09/24/2025 20:44:52 PAGE 4   
+
+ 179   1        Data=DS1302_R_Byte();
+ 180   1        return Data;
+ 181   1      }
+ 182          
+ 183          void DS1302_Clear_WP()
+ 184          {
+ 185   1        DS1302_W_DAT(0x8e,0x00);
+ 186   1      }
+ 187          
+ 188          void DS1302_Set_WP()
+ 189          { 
+ 190   1        DS1302_W_DAT(0x8e,0x80);
+ 191   1        T_RST=0;
+ 192   1        T_SCLK=0;
+ 193   1      }
+ 194          
+ 195          void Set_DS1302_Time(unsigned char Address)
+ 196          {
+ 197   1        unsigned char i, j;
+ 198   1        DS1302_Clear_WP();
+ 199   1        for(i=0;i<7;i++)
+ 200   1        {
+ 201   2          j=TimeData[i]/10;
+ 202   2          TimeData[i]%=10;
+ 203   2          TimeData[i]+=j*16;
+ 204   2          DS1302_W_DAT(Address,TimeData[i]);
+ 205   2          Address+=2;
+ 206   2        }
+ 207   1        DS1302_Set_WP();
+ 208   1      }
+ 209          
+ 210          void Read_DS1302_Time(unsigned char Address)
+ 211          {
+ 212   1        unsigned char i;
+ 213   1        DS1302_Clear_WP(); 
+ 214   1        for(i=0;i<7;i++)
+ 215   1        {
+ 216   2          TimeData[i]=DS1302_R_DAT(Address);
+ 217   2          Address+=2;
+ 218   2        }
+ 219   1        DS1302_Set_WP();
+ 220   1      } 
+ 221          
+ 222          
+ 223          //  InitLcd1602();
+ 224          //  Set_DS1302_Time(DS1302_W_ADDR);
+ 225          //  LcdShowStr(0,0,"Date:");
+ 226          //  LcdShowStr(0,1,"Time:");
+ 227          void Show_DS1302_SetTime()
+ 228          {
+ 229   1          DisplayOneStr (5,0,TimeData[6]);
+ 230   1          DisplayOneChar (7,0,'-');
+ 231   1          DisplayOneStr (8,0,TimeData[4]);
+ 232   1          DisplayOneChar (10,0,'-');
+ 233   1          DisplayOneStr (11,0,TimeData[3]);
+ 234   1          DisplayOneChar (13,0,'-');
+ 235   1          DisplayOneStr (14,0,TimeData[5]);
+ 236   1          DisplayOneStr (6,1,TimeData[2]); 
+ 237   1          DisplayOneChar (8,1,':'); 
+ 238   1          DisplayOneStr (9,1,TimeData[1]);
+ 239   1          DisplayOneChar (11,1,':');
+ 240   1          DisplayOneStr (12,1,TimeData[0]);
+C51 COMPILER V9.60.0.0   DS1302                                                            09/24/2025 20:44:52 PAGE 5   
+
+ 241   1          Delay_ms(1000); 
+ 242   1      }
+ 243                    
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    334    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =      7    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

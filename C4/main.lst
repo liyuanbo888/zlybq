@@ -1,0 +1,291 @@
+C51 COMPILER V9.60.0.0   MAIN                                                              09/24/2025 20:44:51 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN main.obj
+COMPILER INVOKED BY: D:\keil\C51\BIN\C51.EXE User\main.c COMPACT OPTIMIZE(8,SPEED) BROWSE INCDIR(.\User) DEBUG OBJECTEXT
+                    -END PRINT(.\main.lst) TABS(2) OBJECT(main.obj)
+
+line level    source
+
+   1          #include <STC89C5xRC.H>
+   2          #include "Segm_LED.h"   
+   3          #include "Delay.h"
+   4          #include "Key.h"
+   5          #include "Timer.h"
+   6          #include "BEEP.h"
+   7          #include "Matrix_LED.h"
+   8          #include "LCD1602.h"
+   9          #include "Matrix_Key.h"
+  10          #include "DS1302.h"
+  11          
+  12          #define       Key_touch_beep    1
+  13          #define       Auto_confirm      1 
+  14          #define       countdown_minute  1 
+  15          #define       countdown_second  30
+  16          #define       len_pd            7 
+  17          unsigned char Password[len_pd] = {'7','3','5','5','6','0','8'};
+  18          
+  19          unsigned char flag=0;
+  20          
+  21          unsigned char     second = 60,minute = 1;
+  22          
+  23          unsigned char     KeyNum,password_flag = 0;
+  24          unsigned char     Count = 0;
+  25          unsigned char     dismantle_time = 0;
+  26          unsigned char     Temp_Password[len_pd];
+  27          
+  28          void main()
+  29          {
+  30   1        unsigned int i,j;
+  31   1        
+  32   1        for(i=0;i<len_pd;i++)
+  33   1        {
+  34   2          Temp_Password[i] = '*';
+  35   2        }
+  36   1        
+  37   1        LCD_Init();
+  38   1        LCD_ShowString(1,1,"C4 No Password");
+  39   1        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+  40   1        
+  41   1        while(1)
+  42   1        {
+  43   2          KeyNum=MatrixKey();
+  44   2          if(KeyNum)
+  45   2          {
+  46   3            #if Key_touch_beep
+  47   3            for(i=0;i<300;i++)
+  48   3            {
+  49   4              BEEP=!BEEP;
+  50   4              Delay_us(15);
+  51   4            }
+  52   3            #endif
+  53   3            
+  54   3            if(KeyNum==10)
+C51 COMPILER V9.60.0.0   MAIN                                                              09/24/2025 20:44:51 PAGE 2   
+
+  55   3            {
+  56   4              KeyNum=0;
+  57   4            }
+  58   3            
+  59   3            if(KeyNum<=10)
+  60   3            {
+  61   4              if(Count<len_pd)
+  62   4              {
+  63   5                Temp_Password[Count] = KeyNum+48;
+  64   5                Count++;
+  65   5              }
+  66   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+  67   4            }
+  68   3            
+  69   3            #if Auto_confirm
+  70   3            if(KeyNum==16|| Count==len_pd)
+  71   3            #else
+                    if(KeyNum==16)
+                    #endif
+  74   3            {
+  75   4              password_flag = 1;
+  76   4              for(i=0;i<len_pd;i++)
+  77   4              {
+  78   5                if(Temp_Password[i] != Password[i])
+  79   5                {
+  80   6                  password_flag = 0;
+  81   6                }
+  82   5              }
+  83   4              if(password_flag == 1)
+  84   4              {
+  85   5                LCD_ShowString(1,1,"Protect Bomb    ");
+  86   5                for(i=0;i<len_pd;i++)
+  87   5                {
+  88   6                  Temp_Password[i] = '*';
+  89   6                }
+  90   5                Count=0;
+  91   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+  92   5                password_flag = 0;
+  93   5                DS1302_Init();
+  94   5                time0_init();
+  95   5                DS1302_Time[4] = 59-countdown_minute;
+  96   5                DS1302_Time[5] = 59-countdown_second;
+  97   5                //Set_DS1302_Time();
+  98   5                LCD_ShowString(1,1,"Protect Bomb    "); 
+  99   5                LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 100   5                LCD_ShowChar(2,3,':');
+ 101   5                LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 102   5                Read_DS1302_Time();
+*** WARNING C206 IN LINE 102 OF User\main.c: 'Read_DS1302_Time': missing function-prototype
+ 103   5                while(1)
+ 104   5                {
+ 105   6                  Delay_ms(20);
+ 106   6                  
+ 107   6                  Show_DS1302_SetTime();
+ 108   6                  LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 109   6                  LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 110   6      
+ 111   6                  if(second != 59-DS1302_Time[5]) 
+ 112   6                  {
+ 113   7                    minute = 59-DS1302_Time[4];
+ 114   7                    second = 59-DS1302_Time[5];
+ 115   7                    if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)
+C51 COMPILER V9.60.0.0   MAIN                                                              09/24/2025 20:44:51 PAGE 3   
+
+ 116   7                    {
+ 117   8                      dismantle_time++;
+ 118   8                      LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+ 119   8                      LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);
+ 120   8                      if(dismantle_time == len_pd)
+ 121   8                      {
+ 122   9                        LCD_ShowCharlist(2,17-len_pd,Password,len_pd);
+ 123   9                        flag = 1;
+ 124   9                        Delay_ms(200);
+ 125   9                        flag = 0;
+ 126   9                        for(j=0;j<3;j++)
+ 127   9                        {
+ 128  10                          Delay_ms(80);
+ 129  10                          flag = 1;
+ 130  10                          Delay_ms(50);
+ 131  10                          flag = 0;
+ 132  10                        }
+ 133   9                        LCD_ShowString(1,1,"The bomb has    ");
+ 134   9                        LCD_ShowString(2,1,"been defused    ");
+ 135   9                        while(1)
+ 136   9                        {
+ 137  10                          KeyNum=MatrixKey();
+ 138  10                          if(KeyNum)
+ 139  10                          {
+ 140  11                            ISP_CONTR = 0x20;
+ 141  11                          }
+ 142  10                        }
+ 143   9                      }
+ 144   8                    }
+ 145   7                    else
+ 146   7                    {
+ 147   8                      dismantle_time=0;
+ 148   8                    }
+ 149   7      
+ 150   7                    if(second<=5&&minute==0)
+ 151   7                    {
+ 152   8                      while(1)
+ 153   8                      {
+ 154   9                        if(second != 59-DS1302_Time[5])
+ 155   9                        {
+ 156  10                          minute = 59-DS1302_Time[4];
+ 157  10                          second = 59-DS1302_Time[5];
+ 158  10                          if(KEY1==0||KEY2==0||KEY3==0||KEY4==0)
+ 159  10                          {
+ 160  11                            dismantle_time++;
+ 161  11      
+ 162  11                            if(dismantle_time == len_pd)
+ 163  11                            {
+ 164  12                              LCD_ShowCharlist(2,17-len_pd,Password,len_pd);  
+ 165  12                              flag = 1;
+ 166  12                              Delay_ms(300);
+ 167  12                              flag = 0;
+ 168  12                              for(j=0;j<3;j++)
+ 169  12                              {
+ 170  13                                Delay_ms(80);
+ 171  13                                flag = 1;
+ 172  13                                Delay_ms(50);
+ 173  13                                flag = 0;
+ 174  13                              }
+ 175  12                              LCD_ShowString(1,1,"The bomb has    ");
+ 176  12                              LCD_ShowString(2,1,"been defused    ");
+ 177  12                              while(1)
+C51 COMPILER V9.60.0.0   MAIN                                                              09/24/2025 20:44:51 PAGE 4   
+
+ 178  12                              {
+ 179  13                                KeyNum=MatrixKey();
+ 180  13                                if(KeyNum)
+ 181  13                                {
+ 182  14                                  ISP_CONTR = 0x20;
+ 183  14                                }
+ 184  13                              }
+ 185  12                            }
+ 186  11      
+ 187  11                          }
+ 188  10                          else
+ 189  10                          {
+ 190  11                            dismantle_time=0;
+ 191  11                          }
+ 192  10                        }
+ 193   9                        
+ 194   9                        if(second==0&&minute==0)
+ 195   9                        {
+ 196  10                          LCD_Fill(0);
+ 197  10                          P1=0x00;
+ 198  10                          flag = 1;
+ 199  10                          for(j=0;j<1000;j++)
+ 200  10                          {
+ 201  11                            SegmLED_Show();
+ 202  11                          }
+ 203  10                          ISP_CONTR = 0x20;
+ 204  10                        }
+ 205   9      
+ 206   9                        flag = 1;
+ 207   9                        Delay_ms(100);
+ 208   9                        flag = 0;
+ 209   9                        
+ 210   9                        DS1302_ReadTime();
+ 211   9                        LCD_ShowNum(2,1,59-DS1302_Time[4],2);
+ 212   9                        LCD_ShowNum(2,4,59-DS1302_Time[5],2);
+ 213   9                        LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+ 214   9                        LCD_ShowCharlist(2,17-len_pd,Password,dismantle_time);
+ 215   9                      }
+ 216   8                    }
+ 217   7                    else
+ 218   7                    {
+ 219   8                      flag = 1;
+ 220   8                      Delay_ms(100);
+ 221   8                      flag = 0;
+ 222   8                      Delay_ms(100);
+ 223   8                      flag = 1;
+ 224   8                      Delay_ms(100);
+ 225   8                      flag = 0;
+ 226   8                      Delay_ms(100);
+ 227   8                    }
+ 228   7                  }
+ 229   6                  
+ 230   6                }
+ 231   5                
+ 232   5      
+ 233   5              }
+ 234   4              else    
+ 235   4              {
+ 236   5                LCD_ShowString(2,1,"ERROR");
+ 237   5                for(i=0;i<len_pd;i++)
+ 238   5                {
+ 239   6                  Temp_Password[i] = '*';
+C51 COMPILER V9.60.0.0   MAIN                                                              09/24/2025 20:44:51 PAGE 5   
+
+ 240   6                }
+ 241   5                Count=0;
+ 242   5                LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd); 
+ 243   5              }
+ 244   4            }
+ 245   3            
+ 246   3            if(KeyNum==15)
+ 247   3            {
+ 248   4              for(i=0;i<len_pd;i++)
+ 249   4              {
+ 250   5                Temp_Password[i] = '*';
+ 251   5              }
+ 252   4              Count=0;
+ 253   4              LCD_ShowString(2,1,"     ");
+ 254   4              LCD_ShowCharlist(2,17-len_pd,Temp_Password,len_pd);
+ 255   4            }
+ 256   3          }
+ 257   2        }
+ 258   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1307    ----
+   CONSTANT SIZE    =     78    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =     21       4
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)
